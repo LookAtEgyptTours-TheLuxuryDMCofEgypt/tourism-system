@@ -1388,7 +1388,7 @@
 
       const cashRecords = this.getCashAviationRecords();
       if (cashRecords.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">لا توجد عمليات كاش مطابقة (تحتوي على "cash" في رقم الملف)</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;">لا توجد عمليات كاش مطابقة (تحتوي على "cash" في رقم الملف)</td></tr>';
         return;
       }
 
@@ -1405,6 +1405,9 @@
             <td>${typeBadge}</td>
             <td><strong>${escapeHTML(item.airlineName)}</strong></td>
             <td>${escapeHTML(item.fileCode || '-')}</td>
+            <td>${escapeHTML(item.pnrNumber || '-')}</td>
+            <td>${escapeHTML(item.ticketNumber || '-')}</td>
+            <td>${item.issueDate ? new Date(item.issueDate).toLocaleDateString('en-GB') : '-'}</td>
             <td>${totalSelling.toLocaleString()}</td>
             <td>${totalActual.toLocaleString()}</td>
             <td style="font-weight:700; color:${profitColor};">${netProfit.toLocaleString()}</td>
@@ -1444,7 +1447,8 @@
         const { totalSelling, totalActual, netProfit } = this.calcAviationNetProfit(item);
         const commissionAmount = netProfit * (this.AVIATION_COMMISSION_RATE / 100);
         return {
-          "م": idx+1, "نوع العملية": item.transactionType || 'بيع', "شركة الطيران": item.airlineName, "رقم الملف": item.fileCode,
+          "م": idx+1, "نوع العملية": item.transactionType || 'بيع', "شركة الطيران": item.airlineName, "رقم الملف": item.fileCode, "PNR": item.pnrNumber || '', "رقم التذكرة": item.ticketNumber || '',
+          "تاريخ الإصدار": item.issueDate ? new Date(item.issueDate).toLocaleDateString('en-GB') : '',
           "إجمالي سعر البيع": totalSelling, "إجمالي القيمة الفعلية": totalActual, "صافي الربح": netProfit,
           "نسبة العمولة": this.AVIATION_COMMISSION_RATE + '%', "قيمة العمولة": commissionAmount,
           "الحالة": item.commissionPaid ? 'تم الصرف' : 'قيد الاعتماد'
