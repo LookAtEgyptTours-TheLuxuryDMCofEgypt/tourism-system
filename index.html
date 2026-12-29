@@ -59,7 +59,7 @@
   <!-- مكتبة الرسوم البيانية (صفحة تحليل البيانات) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   
-  <link rel="stylesheet" href="style.css?v=20261026h">
+  <link rel="stylesheet" href="style.css?v=20261229c">
 </head>
 <body>
 
@@ -102,6 +102,13 @@
              onkeydown="if(event.key==='Enter'){submitLogin();}">
       <div id="loginError" data-i18n="login_error" style="display:none; color:#dc2626; font-weight:700; font-size:13px; margin-top:10px;">رمز الدخول غير صحيح</div>
       <button class="submit-btn" style="width:100%; margin-top:18px; padding:14px;" onclick="submitLogin()" data-i18n="btn_enter">دخول</button>
+      <button type="button" class="login-link-btn" onclick="showForgotPassword()" data-i18n="forgot_link">نسيت كلمة السر؟</button>
+    </div>
+    <div id="forgotWrap" style="display:none;">
+      <p data-i18n="forgot_hint">هنبعت رابط تغيير كلمة السر على إيميل الإدارة المسجّل.</p>
+      <div id="forgotMsg" role="alert" style="display:none; font-weight:700; font-size:13px; margin-top:10px;"></div>
+      <button type="button" id="sendResetBtn" class="submit-btn" style="width:100%; margin-top:18px; padding:14px;" onclick="submitForgotPassword()" data-i18n="forgot_send">ابعت الرابط على الإيميل</button>
+      <button type="button" class="login-link-btn" onclick="hideForgotPassword()" data-i18n="forgot_back">رجوع لتسجيل الدخول</button>
     </div>
   </div>
 </div>
@@ -1623,10 +1630,10 @@
 </div>
 
 <!-- ================= LANGUAGE / TRANSLATION SYSTEM ================= -->
-<script src="i18n.js?v=20261026h"></script>
+<script src="i18n.js?v=20261229c"></script>
 
 <!-- ================= NAVIGATION & GLOBAL JS ================= -->
-<script src="helpers.js?v=20261026h"></script>
+<script src="helpers.js?v=20261229c"></script>
 
 <!-- ================= JAVASCRIPT LOGIC ================= -->
 <script type="module" src="app.js?v=20261026h"></script>

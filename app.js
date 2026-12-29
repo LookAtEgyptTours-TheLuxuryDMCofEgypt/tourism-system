@@ -4,7 +4,8 @@
     onSnapshot, query, orderBy, getDocs, where, limit 
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import {
-    getAuth, signInAnonymously, onAuthStateChanged
+    getAuth, signInAnonymously, onAuthStateChanged,
+    initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
   const firebaseConfig = {
@@ -19,6 +20,20 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
+
+  // ===== دخول قسم الحسابات بالإيميل =====
+  // اكتب هنا الجيميل بتاعك (نفس الإيميل اللي هتضيفه في Firebase Authentication)
+  const ADMIN_EMAIL = 'bookinglookategypttours@gmail.com';
+
+  // نسخة منفصلة من Firebase علشان دخول المدير ما يأثرش على الدخول المجهول اللي البيانات شغالة بيه
+  const adminAuth = initializeAuth(initializeApp(firebaseConfig, 'adminAuth'), { persistence: inMemoryPersistence });
+  adminAuth.languageCode = 'ar';
+
+  window.adminSignIn = async (password) => {
+    await signInWithEmailAndPassword(adminAuth, ADMIN_EMAIL, password);
+    await signOut(adminAuth);
+  };
+  window.adminSendReset = () => sendPasswordResetEmail(adminAuth, ADMIN_EMAIL);
 
   // ===== هوية المستخدم + سجل التغييرات (Audit Log) =====
   // الحذف دايمًا "ناعم" (isDeleted) عشان نقدر نسترجع من سلة المحذوفات، وكل تعديل/حذف/استرجاع بيتسجل في audit_log

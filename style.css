@@ -461,3 +461,5 @@
       #settlementsTable th:nth-child(14), #settlementsTable td:nth-child(14),
       #settlementsArchiveTable th:nth-child(14), #settlementsArchiveTable td:nth-child(14) { min-width: 210px; }
     }
+
+    .login-link-btn { display: block; margin: 14px auto 0; background: none; border: none; color: #2563eb; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }

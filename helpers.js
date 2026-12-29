@@ -39,22 +39,12 @@
   // قسم السياحة (Tourism) — بوابة الدخول والتنقل
   // ============================================================
   const TOURISM_DEFAULT_PIN = '1234';
-  const ADMIN_DEFAULT_PIN = '2026@Look#1$';
 
-  // ترحيل لمرة واحدة: مسح أي رمز إدارة قديم مخزّن حتى يعمل الرمز الجديد
-  try {
-    if (!localStorage.getItem('pin_migrated_v2')) {
-      localStorage.removeItem('admin_pin');
-      localStorage.setItem('pin_migrated_v2', '1');
-    }
-  } catch (e) { /* ignore */ }
+  // مسح أي كلمة سر إدارة قديمة محفوظة في المتصفح
+  try { localStorage.removeItem('admin_pin'); } catch (e) { /* ignore */ }
 
   function getTourismPin() {
     return localStorage.getItem('tourism_pin') || TOURISM_DEFAULT_PIN;
-  }
-
-  function getAdminPin() {
-    return localStorage.getItem('admin_pin') || ADMIN_DEFAULT_PIN;
   }
 
   // ===== شاشة الدخول (Role-based) =====
@@ -73,10 +63,12 @@
     if (wrap) wrap.style.display = 'none';
     const inp = document.getElementById('loginPinInput');
     if (inp) inp.value = '';
+    closeForgotPanel();
   }
 
   function selectLoginRole(role) {
     selectedLoginRole = role;
+    closeForgotPanel();
     const a = document.getElementById('roleAdminBtn');
     const tr = document.getElementById('roleTourismBtn');
     if (a) a.classList.toggle('active', role === 'admin');
@@ -99,6 +91,45 @@
     }
   }
 
+  // ===== نسيت كلمة السر (قسم الحسابات) =====
+  function closeForgotPanel() {
+    const panel = document.getElementById('forgotWrap');
+    if (panel) panel.style.display = 'none';
+    const msg = document.getElementById('forgotMsg');
+    if (msg) msg.style.display = 'none';
+  }
+
+  function showForgotPassword() {
+    closeForgotPanel();
+    document.getElementById('loginPinWrap').style.display = 'none';
+    document.getElementById('forgotWrap').style.display = 'block';
+  }
+
+  function hideForgotPassword() {
+    selectLoginRole('admin');
+  }
+
+  function showForgotMessage(key, ok) {
+    const msg = document.getElementById('forgotMsg');
+    msg.textContent = t(key);
+    msg.style.color = ok ? '#15803d' : '#dc2626';
+    msg.style.display = 'block';
+  }
+
+  async function submitForgotPassword() {
+    const btn = document.getElementById('sendResetBtn');
+    if (!window.adminSendReset) return showForgotMessage('login_not_ready');
+    btn.disabled = true;
+    try {
+      await window.adminSendReset();
+      showForgotMessage('forgot_sent', true);
+    } catch (e) {
+      console.warn('password reset failed', e);
+      showForgotMessage('forgot_failed');
+    }
+    btn.disabled = false;
+  }
+
   function showLoginError() {
     const err = document.getElementById('loginError');
     if (err) err.style.display = 'block';
@@ -106,7 +137,7 @@
     if (inp) { inp.value = ''; inp.focus(); }
   }
 
-  function submitLogin() {
+  async function submitLogin() {
     // قسم السياحة مفتوح بدون رقم سري
     if (selectedLoginRole === 'tourism') {
       sessionStorage.setItem('authRole', 'tourism');
@@ -115,10 +146,18 @@
     }
     const inp = document.getElementById('loginPinInput');
     const pin = (inp ? inp.value : '').trim();
-    if (pin === getAdminPin()) {
-      sessionStorage.setItem('authRole', 'admin');
-      showAdminApp();
-    } else showLoginError();
+    if (!pin || !window.adminSignIn) return showLoginError();
+    try {
+      await window.adminSignIn(pin);
+    } catch (e) {
+      console.warn('admin login failed', e);
+      return showLoginError();
+    }
+    // لو المستخدم غيّر القسم أثناء التحقق، ما ندخلوش
+    if (selectedLoginRole !== 'admin') return;
+    if (inp) inp.value = '';
+    sessionStorage.setItem('authRole', 'admin');
+    showAdminApp();
   }
 
   function showAdminApp() {
@@ -207,18 +246,6 @@
     }
     localStorage.setItem('tourism_pin', trimmed);
     if (window.showToast) window.showToast(t('tourism_pin_changed'), 'success'); else alert(t('tourism_pin_changed'));
-  }
-
-  function changeAdminPin() {
-    const newPin = prompt(t('admin_pin_prompt'), '');
-    if (newPin === null) return;
-    const trimmed = newPin.trim();
-    if (trimmed.length < 4) {
-      if (window.showToast) window.showToast(t('tourism_pin_invalid'), 'error'); else alert(t('tourism_pin_invalid'));
-      return;
-    }
-    localStorage.setItem('admin_pin', trimmed);
-    if (window.showToast) window.showToast(t('admin_pin_changed'), 'success'); else alert(t('admin_pin_changed'));
   }
 
     function filterTourismEntitySummaryTable() {
