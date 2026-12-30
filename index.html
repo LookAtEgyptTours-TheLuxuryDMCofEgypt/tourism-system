@@ -4,54 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LOOK ATEGYPT TOURS — The Luxury DMC of Egypt | منظومة الحسابات السياحية</title>
-  <!-- ============== Self-Destruct / Expiry Switch ==============
-     بعد التاريخ المحدد بالأسفل، يظهر للزائر خطأ 404 فقط
-     ولا يتم تحميل أي كود أو بيانات من النظام.
-     لتغيير تاريخ الإنتهاء أو إلغاؤه، عدّل أو احذف EXPIRY_DATE بالأسفل.
-     ============================================================= -->
-<script>
-(function () {
-  var EXPIRY_DATE = "2027-01-01T01:00:00+02:00"; // 1:00 صباحًا بتوقيت القاهرة (مصر)
-
-  function render404() {
-    try { window.stop(); } catch (e) {}
-    document.open();
-    document.write(
-      '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
-      '<title>404 Not Found</title><style>' +
-      'html,body{height:100%;margin:0;background:#fff;color:#000;' +
-      'font-family:Arial,Helvetica,sans-serif;}' +
-      '.wrap{display:flex;align-items:center;justify-content:center;' +
-      'height:100%;font-size:22px;}' +
-      '</style></head><body><div class="wrap">' +
-      '404 Not Found' +
-      '</div></body></html>'
-    );
-    document.close();
-  }
-
-  // نحاول نجيب تاريخ حقيقي من رأس (Date header) جواب النظام نفسه (GitHub Pages)،
-  // وهذا مستقل عن ساعة جهاز الزائر ومستحيل التلاعب فيه.
-  // الطلب سينكروني عمداً عشان نوقف تحميل باقي الكود لغاية ما نتأكد من التاريخ.
-  var serverNow = null;
-  try {
-    var xhr = new XMLHttpRequest();
-    var bust = (window.location.href.indexOf('?') > -1 ? '&' : '?') + '_ts=' + Date.now();
-    xhr.open('HEAD', window.location.href + bust, false);
-    xhr.setRequestHeader('Cache-Control', 'no-cache');
-    xhr.send(null);
-    var dateHeader = xhr.getResponseHeader('Date');
-    if (dateHeader) { serverNow = new Date(dateHeader); }
-  } catch (e) { /* الطلب فشل، هنرجع لتاريخ جهاز الزائر */ }
-
-  var now = serverNow || new Date();
-
-  if (now >= new Date(EXPIRY_DATE)) {
-    render404();
-    throw new Error("expired");
-  }
-})();
-</script>
 <!-- مكتبة Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- مكتبة PDF -->
